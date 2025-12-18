@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Regex Visualizer & Learning Tool</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Header with controls -->
+    <header class="header">
+        <div class="header-left">
+            <h1 class="logo">RegexViz</h1>
+        </div>
+        <div class="header-controls">
+            <!-- Font Size Controls -->
+            <div class="font-controls">
+                <button id="fontDecrease" class="icon-btn" title="Decrease font size">A-</button>
+                <button id="fontIncrease" class="icon-btn" title="Increase font size">A+</button>
+            </div>
+            <!-- High Contrast Toggle -->
+            <button id="contrastToggle" class="icon-btn" title="Toggle high contrast">HC</button>
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="icon-btn" title="Toggle dark/light mode">
+                <span class="theme-icon">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="main-nav">
+        <button class="nav-tab active" data-tab="visualizer">Visualizer</button>
+        <button class="nav-tab" data-tab="comparison">Compare</button>
+        <button class="nav-tab" data-tab="quiz">Quiz Mode</button>
+        <button class="nav-tab" data-tab="saved">Saved Patterns</button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Visualizer Tab -->
+        <section id="visualizer" class="tab-content active">
+            <!-- Mode Toggle -->
+            <div class="mode-toggle-container">
+                <span class="mode-label">Beginner</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modeToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="mode-label">Advanced</span>
+            </div>
+
+            <!-- Regex Presets -->
+            <div class="presets-container">
+                <h3>Quick Presets</h3>
+                <div class="preset-buttons">
+                    <button class="preset-btn" data-preset="email">Email</button>
+                    <button class="preset-btn" data-preset="password">Password</button>
+                    <button class="preset-btn" data-preset="phone">Phone</button>
+                    <button class="preset-btn" data-preset="url">URL</button>
+                    <button class="preset-btn" data-preset="date">Date</button>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="regexInput">Regular Expression</label>
+                    <div class="input-wrapper">
+                        <span class="regex-delimiter">/</span>
+                        <input type="text" id="regexInput" placeholder="Enter your regex here..." autocomplete="off">
+                        <span class="regex-delimiter">/</span>
+                        <input type="text" id="regexFlags" class="flags-input" value="g" placeholder="flags"
+                            maxlength="6">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="testString">Test String</label>
+                    <textarea id="testString" placeholder="Enter text to test against..." rows="3"></textarea>
+                </div>
+                <div class="action-buttons">
+                    <button id="saveBtn" class="action-btn">Save Pattern</button>
+                    <button id="shareBtn" class="action-btn">Share URL</button>
+                    <button id="clearBtn" class="action-btn secondary">Clear</button>
+                </div>
+            </div>
+
+            <!-- Warnings -->
+            <div id="warningContainer" class="warning-container hidden">
+                <div class="warning-icon">⚠️</div>
+                <div class="warning-text"></div>
+            </div>
+
+            <!-- Complexity Meter -->
+            <div class="complexity-section">
+                <h3>Regex Complexity</h3>
+                <div class="complexity-meter">
+                    <div class="complexity-bar">
+                        <div id="complexityFill" class="complexity-fill"></div>
+                    </div>
+                    <span id="complexityLabel" class="complexity-label">Simple</span>
+                </div>
+                <div id="complexityDetails" class="complexity-details"></div>
+            </div>
+
+            <!-- Match Results -->
+            <div class="results-section">
+                <h3>Match Results</h3>
+                <div id="matchResults" class="match-results">
+                    <div class="no-match">Enter a regex and test string to see results</div>
+                </div>
+            </div>
+
+            <!-- Regex Breakdown -->
+            <div class="breakdown-section">
+                <h3>Regex Breakdown</h3>
+                <div id="regexBreakdown" class="regex-breakdown">
+                    <div class="no-breakdown">Enter a regex to see the breakdown</div>
+                </div>
+            </div>
+
+            <!-- Execution Timeline -->
+            <div class="timeline-section">
+                <h3>Execution Timeline</h3>
+                <div class="timeline-controls">
+                    <button id="playBtn" class="timeline-btn">▶ Play</button>
+                    <button id="pauseBtn" class="timeline-btn" disabled>⏸ Pause</button>
+                    <button id="stepBtn" class="timeline-btn">⏭ Step</button>
+                    <button id="resetBtn" class="timeline-btn">↺ Reset</button>
+                    <div class="speed-control">
+                        <label for="speedSlider">Speed:</label>
+                        <input type="range" id="speedSlider" min="1" max="10" value="5">
+                    </div>
+                </div>
+                <div id="timelineVisualization" class="timeline-visualization">
+                    <div class="timeline-string" id="timelineString"></div>
+                    <div class="timeline-pointer" id="timelinePointer"></div>
+                    <div class="timeline-status" id="timelineStatus">Ready to animate</div>
+                </div>
+                <div id="timelineSteps" class="timeline-steps"></div>
+            </div>
+
+            <!-- Auto Test Cases -->
+            <div class="testcases-section">
+                <h3>Auto-Generated Test Cases</h3>
+                <div id="testCases" class="test-cases">
+                    <div class="test-case-group">
+                        <h4>Valid Examples</h4>
+                        <div id="validCases" class="case-list"></div>
+                    </div>
+                    <div class="test-case-group">
+                        <h4>Invalid Examples</h4>
+                        <div id="invalidCases" class="case-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Tab -->
+        <section id="comparison" class="tab-content">
+            <h2>Regex Comparison Mode</h2>
+            <div class="comparison-inputs">
+                <div class="comparison-input">
+                    <label for="regex1">Regex 1</label>
+                    <input type="text" id="regex1" placeholder="First regex pattern">
+                </div>
+                <div class="comparison-input">
+                    <label for="regex2">Regex 2</label>
+                    <input type="text" id="regex2" placeholder="Second regex pattern">
+                </div>
+                <div class="comparison-input full-width">
+                    <label for="compareTestString">Test String</label>
+                    <textarea id="compareTestString" placeholder="Enter text to compare both patterns"
+                        rows="2"></textarea>
+                </div>
+            </div>
+            <button id="compareBtn" class="action-btn">Compare Patterns</button>
+            <div id="comparisonResults" class="comparison-results">
+                <div class="comparison-card">
+                    <h4>Regex 1</h4>
+                    <div id="result1" class="result-box">-</div>
+                    <div id="time1" class="time-display">Time: -</div>
+                </div>
+                <div class="comparison-card">
+                    <h4>Regex 2</h4>
+                    <div id="result2" class="result-box">-</div>
+                    <div id="time2" class="time-display">Time: -</div>
+                </div>
+            </div>
+            <div id="suggestionBox" class="suggestion-box hidden">
+                <h4>Optimization Suggestion</h4>
+                <p id="suggestionText"></p>
+            </div>
+        </section>
+
+        <!-- Quiz Tab -->
+        <section id="quiz" class="tab-content">
+            <h2>Quiz Mode</h2>
+            <div class="quiz-container">
+                <div class="quiz-display">
+                    <p>Does this string match the regex?</p>
+                    <div id="quizRegex" class="quiz-regex">/pattern/</div>
+                </div>
+                <div class="quiz-input-section">
+                    <input type="text" id="quizAnswer" placeholder="Type a string you think will match...">
+                    <button id="checkAnswerBtn" class="action-btn">Check Answer</button>
+                </div>
+                <div id="quizFeedback" class="quiz-feedback hidden"></div>
+                <div class="quiz-controls">
+                    <button id="newQuizBtn" class="action-btn">New Question</button>
+                    <div class="quiz-score">
+                        Score: <span id="quizScore">0</span> / <span id="quizTotal">0</span>
+                    </div>
+                </div>
+                <div class="quiz-history">
+                    <h4>Recent Attempts</h4>
+                    <div id="quizHistory" class="history-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Saved Patterns Tab -->
+        <section id="saved" class="tab-content">
+            <h2>Saved Patterns</h2>
+            <div id="savedPatterns" class="saved-patterns">
+                <div class="no-saved">No saved patterns yet. Save a pattern from the Visualizer tab.</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Advanced Regex Visualizer & Learning Tool</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
